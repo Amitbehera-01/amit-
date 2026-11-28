@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyFlow – Plan your study, follow your flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#4F46E5; --primary-soft:#EEF0FF; --accent:#0D9488; --accent-soft:#E6F6F4;
+  --bg:#FFFFFF; --surface:#F7F8FC; --card:#FFFFFF; --text:#14172B; --muted:#5B6078; --border:#E6E8F2;
+  --shadow:0 6px 24px rgba(30,35,90,.07);
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --primary:#8B93FF; --primary-soft:#23264A; --accent:#2DD4BF; --accent-soft:#12302E;
+    --bg:#0E1020; --surface:#141730; --card:#181B38; --text:#EDEFFA; --muted:#A3A8C6; --border:#2A2E52;
+    --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --primary:#8B93FF; --primary-soft:#23264A; --accent:#2DD4BF; --accent-soft:#12302E;
+  --bg:#0E1020; --surface:#141730; --card:#181B38; --text:#EDEFFA; --muted:#A3A8C6; --border:#2A2E52;
+  --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:76px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.alt{background:var(--surface)}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:10px}
+.sec-title{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:800;margin-bottom:12px}
+.sec-sub{color:var(--muted);max-width:560px;margin-bottom:36px}
+
+/* top bar */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;color:var(--text);text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--primary);display:grid;place-items:center}
+.logo-mark svg{width:20px;height:20px}
+nav.top{display:none;gap:6px}
+nav.top a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem;padding:8px 14px;border-radius:999px;transition:.2s}
+nav.top a:hover{color:var(--primary);background:var(--primary-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:14px;border:0;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(79,70,229,.34)}
+.btn-ghost{background:var(--primary-soft);color:var(--primary)}
+.btn-ghost:hover{transform:translateY(-2px)}
+.top-cta{display:none;min-height:42px;padding:0 20px;border-radius:12px}
+
+/* hero */
+.hero{padding:48px 0 56px}
+.hero-grid{display:grid;gap:40px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.82rem;padding:6px 14px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:clamp(2.2rem,8vw,3.6rem);font-weight:800;margin-bottom:16px}
+.hero h1 span{color:var(--primary)}
+.hero p.lead{color:var(--muted);font-size:1.08rem;max-width:520px;margin-bottom:26px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.tag{margin-top:22px;color:var(--muted);font-size:.9rem;font-weight:500}
+
+/* dashboard preview */
+.dash{background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:18px;max-width:460px;width:100%;margin:0 auto;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dash-top b{font-size:1rem}
+.dash-top small{color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border-radius:14px;padding:12px}
+.stat small{color:var(--muted);font-size:.72rem;font-weight:600;display:block}
+.stat b{font-size:1.3rem}
+.bar-track{height:7px;background:var(--border);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--accent);width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.slots{display:grid;gap:8px}
+.slot{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;border-left:4px solid var(--primary);background:var(--primary-soft)}
+.slot.t{border-color:var(--accent);background:var(--accent-soft)}
+.slot time{font-size:.74rem;font-weight:700;color:var(--muted);min-width:62px}
+.slot span{font-weight:600;font-size:.9rem}
+
+/* problem */
+.grid{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px)}
+.card h3{font-size:1.1rem;margin:14px 0 6px;font-weight:700}
+.card p{color:var(--muted);font-size:.95rem}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:var(--primary-soft)}
+.card.b .ico{background:var(--accent-soft)}
+
+/* steps */
+.steps{display:grid;gap:16px;counter-reset:s}
+.step{position:relative;padding:24px 24px 24px 84px;background:var(--card);border:1px solid var(--border);border-radius:20px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:22px;top:22px;width:44px;height:44px;border-radius:14px;background:var(--primary);color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.1rem}
+.step:nth-child(even)::before{background:var(--accent)}
+.step h3{font-size:1.1rem;margin-bottom:4px}
+.step p{color:var(--muted);font-size:.95rem}
+
+/* tips */
+.tip{display:flex;gap:16px;align-items:flex-start}
+.tip .ico{flex:none}
+.tip h3{margin:0 0 4px}
+
+/* pomodoro demo */
+.timer-card{margin-top:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:28px}
+.timer-card .time{font-size:3rem;font-weight:800;letter-spacing:-.03em;color:var(--primary);font-variant-numeric:tabular-nums}
+.timer-card .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* contact */
+.contact{display:grid;gap:32px}
+form{display:grid;gap:14px}
+label{font-weight:600;font-size:.9rem;display:grid;gap:6px}
+input,textarea{font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;min-height:50px;width:100%;transition:border .2s,box-shadow .2s}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.ok{display:none;background:var(--accent-soft);color:var(--accent);padding:14px 16px;border-radius:14px;font-weight:600}
+.ok.show{display:block}
+footer{padding:28px 0 12px;text-align:center;color:var(--muted);font-size:.88rem}
+
+/* mobile bottom nav */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);text-decoration:none;font-size:.68rem;font-weight:700;padding:6px 0;border-radius:12px;min-height:48px;justify-content:center;transition:.2s}
+nav.bottom a span{font-size:1.2rem;line-height:1}
+nav.bottom a.on{color:var(--primary);background:var(--primary-soft)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dash{animation:none}html{scroll-behavior:auto}}
+
+@media (min-width:720px){
+  .grid.c2,.grid.c3{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .contact{grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (min-width:960px){
+  body{padding-bottom:0}
+  nav.bottom{display:none}
+  nav.top{display:flex}
+  .top-cta{display:inline-flex}
+  .hero-grid{grid-template-columns:1.1fr .9fr;align-items:center}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(4,1fr)}
+  .step{padding:84px 22px 24px}
+  .step::before{left:22px;top:22px}
+  section{padding:88px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a href="#home" class="logo" aria-label="StudyFlow home">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg></span>
+      StudyFlow
+    </a>
+    <nav class="top" aria-label="Main">
+      <a href="#home">Home</a><a href="#features">Features</a><a href="#how">How It Works</a><a href="#tips">Tips</a><a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="btn btn-primary top-cta">Get Started</a>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="pill">🎓 Built for college students</div>
+      <h1>Study Smarter. <span>Stay Consistent.</span></h1>
+      <p class="lead">StudyFlow helps you plan your week, focus in short study blocks, count down to exams and deadlines, and track your progress toward your CGPA goal, all in one calm place.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Get Started →</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+      <p class="tag">Plan your study, follow your flow, stay consistent.</p>
+    </div>
+
+    <div class="dash" aria-label="Preview of the StudyFlow dashboard">
+      <div class="dash-top"><b>Today's Plan</b><small>Mon · Week 7</small></div>
+      <div class="stats">
+        <div class="stat"><small>MID-SEM IN</small><b>9 days</b></div>
+        <div class="stat"><small>CGPA TARGET</small><b>8.0</b><div class="bar-track"><div class="bar-fill" data-w="72%"></div></div></div>
+      </div>
+      <div class="slots">
+        <div class="slot"><time>9:00–9:50</time><span>Calculus · Practice set</span></div>
+        <div class="slot t"><time>10:00–10:50</time><span>Physics · Active recall</span></div>
+        <div class="slot"><time>2:00–2:50</time><span>Programming · Assignment</span></div>
+        <div class="slot t"><time>7:30–8:00</time><span>Weekly review</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="alt" id="problem">
+  <div class="wrap">
+    <span class="eyebrow">The Problem</span>
+    <h2 class="sec-title">College is busy. Studying shouldn't feel chaotic.</h2>
+    <p class="sec-sub">Most first-years aren't lacking effort, they're lacking a system. Sound familiar?</p>
+    <div class="grid c3">
+      <div class="card rv"><div class="ico">🗂️</div><h3>Scattered notes & resources</h3><p>Notes in five apps, PDFs in chats, and nothing where you need it.</p></div>
+      <div class="card b rv"><div class="ico">😰</div><h3>Last-minute cramming</h3><p>Studying the night before leaves little time to actually understand.</p></div>
+      <div class="card rv"><div class="ico">🌀</div><h3>No consistent routine</h3><p>Some days are packed, others are empty, and momentum never builds.</p></div>
+      <div class="card b rv"><div class="ico">⏰</div><h3>Forgotten deadlines</h3><p>Assignments and submissions sneak up when nothing reminds you.</p></div>
+      <div class="card rv"><div class="ico">🎯</div><h3>Hard to track CGPA goals</h3><p>It's tough to know what scores you need to reach your target.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how">
+  <div class="wrap">
+    <span class="eyebrow">How It Works</span>
+    <h2 class="sec-title">Four simple steps to your flow</h2>
+    <p class="sec-sub">No complicated setup. Start small and build a rhythm that lasts.</p>
+    <div class="steps">
+      <div class="step rv"><h3>Set Goals</h3><p>Choose your CGPA target and the marks you need in each subject.</p></div>
+      <div class="step rv"><h3>Plan Your Week</h3><p>Add classes, exams and deadlines, then fill the gaps with study slots.</p></div>
+      <div class="step rv"><h3>Study in Focused Blocks</h3><p>Use 25-minute sessions with short breaks to stay sharp.</p></div>
+      <div class="step rv"><h3>Review & Track Progress</h3><p>Check what you finished, adjust, and watch your consistency grow.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="alt" id="features">
+  <div class="wrap">
+    <span class="eyebrow">Features</span>
+    <h2 class="sec-title">Everything you need, nothing you don't</h2>
+    <p class="sec-sub">A focused toolkit that feels like a modern productivity app, made for student life.</p>
+    <div class="grid c3">
+      <div class="card rv"><div class="ico">📅</div><h3>Timetable & Subject Planner</h3><p>Lay out classes and study slots by subject in a clean weekly view.</p></div>
+      <div class="card b rv"><div class="ico">⏱️</div><h3>Pomodoro Focus Timer</h3><p>Built-in 25/5 timer to keep every study block distraction-light.</p></div>
+      <div class="card rv"><div class="ico">📚</div><h3>Exam & Deadline Countdown</h3><p>See exactly how many days remain for each exam and submission.</p></div>
+      <div class="card b rv"><div class="ico">📈</div><h3>Progress Tracker</h3><p>Tick off topics and see your weekly consistency at a glance.</p></div>
+      <div class="card rv"><div class="ico">🎯</div><h3>CGPA Target Tracker</h3><p>Set your goal and see what you need in upcoming exams.</p></div>
+      <div class="card b rv"><div class="ico">🔔</div><h3>Revision Reminders</h3><p>Gentle nudges to revisit topics right when you're about to forget.</p></div>
+    </div>
+
+    <div class="card timer-card rv" aria-label="Pomodoro timer demo">
+      <span class="eyebrow" style="margin:0">Try it · Pomodoro demo</span>
+      <div class="time" id="time" aria-live="off">25:00</div>
+      <div class="row">
+        <button class="btn btn-primary" id="start">Start focus</button>
+        <button class="btn btn-ghost" id="mode">Switch to 5 min break</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips">
+  <div class="wrap">
+    <span class="eyebrow">Study Tips</span>
+    <h2 class="sec-title">Small habits, big results</h2>
+    <p class="sec-sub">Five practical techniques you can start using today.</p>
+    <div class="grid c2">
+      <div class="card tip rv"><div class="ico">🧠</div><div><h3>Active Recall</h3><p>Close the book and test yourself. Retrieving beats rereading.</p></div></div>
+      <div class="card b tip rv"><div class="ico">🔁</div><div><h3>Spaced Repetition</h3><p>Revisit topics after 1, 3, 7 and 14 days to lock them in.</p></div></div>
+      <div class="card tip rv"><div class="ico">🍅</div><div><h3>25/5 Pomodoro</h3><p>Study 25 minutes, rest 5. After four rounds, take a longer break.</p></div></div>
+      <div class="card b tip rv"><div class="ico">🗓️</div><div><h3>Weekly Review</h3><p>Spend 20 minutes each weekend to review progress and plan ahead.</p></div></div>
+      <div class="card tip rv"><div class="ico">🧩</div><div><h3>Break It Down</h3><p>Split big subjects into small tasks you can finish in one block.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / CONTACT -->
+<section class="alt" id="contact">
+  <div class="wrap contact">
+    <div>
+      <span class="eyebrow">About & Contact</span>
+      <h2 class="sec-title">Made to help students find their rhythm</h2>
+      <p class="sec-sub" style="margin-bottom:16px">StudyFlow exists to turn the overwhelm of the first semester into a clear, steady routine. We believe consistency, not last-minute intensity, is what builds great results.</p>
+      <p class="sec-sub" style="margin:0">Have feedback, an idea or a question? Send us a note, we'd love to hear from you.</p>
+    </div>
+    <form id="form" class="card" novalidate>
+      <label>Name<input type="text" name="name" autocomplete="name" placeholder="Your name" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@college.edu" required></label>
+      <label>Message<textarea name="msg" placeholder="How can we help?" required></textarea></label>
+      <button class="btn btn-primary" type="submit">Send message</button>
+      <div class="ok" id="ok" role="status">Thanks! Your message is ready to go. This demo form doesn't send data yet.</div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">© 2026 StudyFlow · Plan your study, follow your flow, stay consistent.</div></footer>
+
+<nav class="bottom" aria-label="Mobile">
+  <a href="#home" class="on"><span>🏠</span>Home</a>
+  <a href="#features"><span>✨</span>Features</a>
+  <a href="#how"><span>🧭</span>How</a>
+  <a href="#tips"><span>💡</span>Tips</a>
+  <a href="#contact"><span>✉️</span>Contact</a>
+</nav>
+
+<script>
+// scroll reveal
+var io = new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+// progress bar
+setTimeout(function(){document.querySelectorAll('.bar-fill').forEach(function(b){b.style.width=b.dataset.w})},500);
+// active nav
+var ids=['home','features','how','tips','contact'];
+var links=document.querySelectorAll('nav.bottom a');
+var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=ids.indexOf(e.target.id);if(i>-1)links.forEach(function(l,j){l.classList.toggle('on',i===j)})}})},{rootMargin:'-45% 0px -50% 0px'});
+ids.forEach(function(id){var el=document.getElementById(id);if(el)so.observe(el)});
+// pomodoro demo
+var secs=1500,mins=25,run=false,t=null,brk=false;
+var disp=document.getElementById('time'),sb=document.getElementById('start'),mb=document.getElementById('mode');
+function fmt(){disp.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')}
+function stop(){run=false;clearInterval(t);sb.textContent='Start focus'}
+sb.onclick=function(){
+  if(run){stop();return}
+  run=true;sb.textContent='Pause';
+  t=setInterval(function(){secs--;fmt();if(secs<=0){stop();secs=mins*60;fmt()}},1000);
+};
+mb.onclick=function(){
+  stop();brk=!brk;mins=brk?5:25;secs=mins*60;fmt();
+  mb.textContent=brk?'Switch to 25 min focus':'Switch to 5 min break';
+};
+// contact form (demo only)
+document.getElementById('form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var f=e.target;
+  if(!f.checkValidity()){f.reportValidity();return}
+  document.getElementById('ok').classList.add('show');f.reset();
+});
+</script>
+</body>
+</html>
